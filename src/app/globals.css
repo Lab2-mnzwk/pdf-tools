@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
   --color-ink: #1f2328;
   --color-ink-muted: #656d76;
   --color-line: #d0d7de;
@@ -8,9 +10,41 @@
   --color-accent: #0969da;
   --color-accent-strong: #0550ae;
   --color-danger: #cf222e;
+  --color-danger-subtle: #fef2f2;
+  --color-danger-subtle-border: #fecaca;
   --font-sans:
     system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0d1117;
+    --color-surface: #161b22;
+    --color-ink: #e6edf3;
+    --color-ink-muted: #848d97;
+    --color-line: #30363d;
+    --color-panel: #21262d;
+    --color-accent: #4493f8;
+    --color-accent-strong: #79c0ff;
+    --color-danger: #f85149;
+    --color-danger-subtle: #2d1618;
+    --color-danger-subtle-border: #5a2226;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0d1117;
+  --color-surface: #161b22;
+  --color-ink: #e6edf3;
+  --color-ink-muted: #848d97;
+  --color-line: #30363d;
+  --color-panel: #21262d;
+  --color-accent: #4493f8;
+  --color-accent-strong: #79c0ff;
+  --color-danger: #f85149;
+  --color-danger-subtle: #2d1618;
+  --color-danger-subtle-border: #5a2226;
 }
 
 /* 書き込みプレビューはPDFに埋め込むものと同じフォントで表示する */
@@ -22,9 +56,10 @@
 
 html {
   color: var(--color-ink);
-  background: #ffffff;
+  background: var(--color-bg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 body {
@@ -40,12 +75,12 @@ body {
   @apply btn border-accent bg-accent text-white hover:bg-accent-strong;
 }
 @utility btn-secondary {
-  @apply btn border-line bg-white text-ink hover:bg-panel;
+  @apply btn border-line bg-surface text-ink hover:bg-panel;
 }
 @utility btn-danger {
-  @apply btn border-line bg-white text-danger hover:bg-red-50;
+  @apply btn border-line bg-surface text-danger hover:bg-danger-subtle;
 }
 @utility input {
-  @apply rounded-md border border-line bg-white px-2.5 py-1.5 text-sm text-ink
+  @apply rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink
     focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
 }

@@ -6,6 +6,7 @@ import MergeTool from "@/components/tools/MergeTool";
 import PagesTool from "@/components/tools/PagesTool";
 import WriteTool from "@/components/tools/WriteTool";
 import FormTool from "@/components/tools/FormTool";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const TOOLS = [
   { id: "view", label: "表示", hint: "開いて閲覧する" },
@@ -22,11 +23,14 @@ export default function Home() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 py-5 sm:px-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h1 className="text-lg font-semibold tracking-tight">PDF Tools</h1>
-        <p className="text-sm text-ink-muted">
-          処理はすべてこのブラウザ内で行います。ファイルはどこにも送信されません。
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">PDF Tools</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            処理はすべてこのブラウザ内で行います。ファイルはどこにも送信されません。
+          </p>
+        </div>
+        <ThemeToggle />
       </header>
 
       <nav className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-5" aria-label="ツール">
@@ -40,7 +44,7 @@ export default function Home() {
               aria-current={active ? "page" : undefined}
               className={[
                 "rounded-md border px-3 py-2 text-left transition-colors",
-                active ? "border-accent bg-accent/5" : "border-line bg-white hover:border-ink-muted",
+                active ? "border-accent bg-accent/5" : "border-line bg-surface hover:border-ink-muted",
               ].join(" ")}
             >
               <span className={["block text-sm", active ? "font-medium text-ink" : "text-ink"].join(" ")}>{t.label}</span>
@@ -58,8 +62,19 @@ export default function Home() {
         {tool === "form" && <FormTool />}
       </main>
 
-      <footer className="mt-8 border-t border-line pt-3 text-xs text-ink-muted">
-        Lab_2 ・ 表示に pdf.js、加工に pdf-lib、日本語フォントに Noto Sans JP（SIL OFL）を使用
+      <footer className="mt-8 border-t border-line pt-3 text-xs text-ink-muted space-y-1">
+        <p>表示に pdf.js、加工に pdf-lib、日本語フォントに Noto Sans JP（SIL OFL）を使用</p>
+        <p className="text-right">
+          © 2026{" "}
+          <a
+            href="https://lab-2.jp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ink-muted hover:text-accent underline-offset-2 hover:underline transition-colors"
+          >
+            Lab_2
+          </a>
+        </p>
       </footer>
     </div>
   );

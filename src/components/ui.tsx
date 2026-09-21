@@ -5,7 +5,7 @@ import { LARGE_FILE_BYTES, formatSize } from "@/lib/files";
 export function Notice({ kind = "info", children }: { kind?: "info" | "error"; children: React.ReactNode }) {
   const cls =
     kind === "error"
-      ? "border-red-200 bg-red-50 text-danger"
+      ? "border-danger-subtle-border bg-danger-subtle text-danger"
       : "border-line bg-panel text-ink-muted";
   return <div className={`rounded-md border px-3 py-2 text-sm ${cls}`}>{children}</div>;
 }
