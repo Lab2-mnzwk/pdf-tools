@@ -27,7 +27,7 @@ export default function Home() {
         <div>
           <h1 className="text-lg font-semibold tracking-tight">PDF Tools</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            処理はすべてこのブラウザ内で行います。ファイルはどこにも送信されません。
+            選択したファイルはサーバーに送信されず、すべてお使いの端末（PC・スマホ）内で処理が完結します。
           </p>
         </div>
         <ThemeToggle />
