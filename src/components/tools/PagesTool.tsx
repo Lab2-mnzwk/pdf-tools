@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import DropZone from "@/components/DropZone";
 import Thumb from "@/components/Thumb";
 import { FileLine, Notice, Spinner, errorMessage } from "@/components/ui";
@@ -11,7 +11,9 @@ import { useResetOn } from "@/lib/useResetOn";
 
 type Item = PageEdit & { key: string };
 
-const THUMB_WIDTH = 150;
+const THUMB_MIN = 80;
+const THUMB_MAX = 320;
+const THUMB_DEFAULT = 150;
 
 export default function PagesTool() {
   const [file, setFile] = useState<LoadedFile | null>(null);
@@ -22,6 +24,7 @@ export default function PagesTool() {
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [thumbWidth, setThumbWidth] = useState(THUMB_DEFAULT);
 
   const reset = () => {
     setItems(doc ? Array.from({ length: doc.numPages }, (_, i) => ({ key: `p${i}`, index: i, rotate: 0 })) : []);
@@ -69,6 +72,11 @@ export default function PagesTool() {
     });
     setDragKey(null);
   };
+
+  // 並べ替えのドラッグは数px以上動いたときだけ開始する。
+  // クリック選択の mousedown をそのまま drag にすると、選択の onClick が発火せず
+  // 「選んだつもりが抽出に入らない」状態になる。
+  const dragOrigin = useRef({ x: 0, y: 0, key: null as string | null, armed: false });
 
   const withBusy = async (label: string, fn: () => Promise<void>) => {
     if (!file) return;
@@ -155,27 +163,67 @@ export default function PagesTool() {
               別ファイルに抽出
             </button>
             <span className="text-ink-muted">{selected.size > 0 ? `${selected.size}ページ選択中` : "サムネイルをクリックで選択、ドラッグで並べ替え"}</span>
+            <label className="ml-auto flex items-center gap-2 text-ink-muted">
+              サムネイル
+              <input
+                type="range"
+                min={THUMB_MIN}
+                max={THUMB_MAX}
+                step={10}
+                value={thumbWidth}
+                onChange={(e) => setThumbWidth(Number(e.target.value))}
+                aria-label="サムネイルの大きさ"
+                className="w-28 accent-accent"
+              />
+              <span className="w-10 tabular-nums">{thumbWidth}px</span>
+            </label>
           </div>
 
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 rounded-md border border-line bg-panel p-3">
+          <ul
+            className="grid gap-3 rounded-md border border-line bg-panel p-3"
+            style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${thumbWidth}px, 1fr))` }}
+          >
             {items.map((it, i) => {
               const isSel = selected.has(it.key);
               return (
                 <li
                   key={it.key}
-                  draggable
+                  draggable={false}
+                  onMouseDown={(e) => {
+                    if (e.button !== 0) return;
+                    dragOrigin.current.x = e.clientX;
+                    dragOrigin.current.y = e.clientY;
+                    dragOrigin.current.key = it.key;
+                    dragOrigin.current.armed = false;
+                  }}
+                  onMouseMove={(e) => {
+                    if (dragOrigin.current.key !== it.key || dragOrigin.current.armed || e.buttons !== 1) return;
+                    const dx = e.clientX - dragOrigin.current.x;
+                    const dy = e.clientY - dragOrigin.current.y;
+                    if (dx * dx + dy * dy < 16) return;
+                    dragOrigin.current.armed = true;
+                    e.currentTarget.draggable = true;
+                  }}
                   onDragStart={() => setDragKey(it.key)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => onDrop(it.key)}
-                  onDragEnd={() => setDragKey(null)}
-                  onClick={() => toggle(it.key)}
+                  onDragEnd={(e) => {
+                    e.currentTarget.draggable = false;
+                    dragOrigin.current.armed = false;
+                    dragOrigin.current.key = null;
+                    setDragKey(null);
+                  }}
+                  onClick={() => {
+                    if (dragOrigin.current.armed) return;
+                    toggle(it.key);
+                  }}
                   className={[
                     "cursor-pointer select-none rounded-md border-2 p-1 transition-colors",
                     isSel ? "border-accent bg-accent/10" : "border-transparent hover:border-line",
                     dragKey === it.key ? "opacity-40" : "",
                   ].join(" ")}
                 >
-                  <Thumb doc={doc} pageNumber={it.index + 1} width={THUMB_WIDTH - 10} rotate={it.rotate} />
+                  <Thumb doc={doc} pageNumber={it.index + 1} width={thumbWidth - 10} rotate={it.rotate} />
                   <div className="mt-1 flex items-center justify-between px-1 text-xs text-ink-muted">
                     <span>{i + 1}</span>
                     <span>
